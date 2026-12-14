@@ -1,0 +1,41 @@
+name: MineWatch CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+
+      - name: Verify launcher line endings
+        shell: python
+        run: |
+          from pathlib import Path
+          bat = Path("Start MineWatch.bat").read_bytes()
+          sh = Path("start_minewatch.sh").read_bytes()
+          assert b"\r\n" in bat, "Start MineWatch.bat must use CRLF"
+          assert b"\r\n" not in sh, "start_minewatch.sh must use LF"
+
+      - name: Run pytest suite
+        run: python -m pytest -v
+
+      - name: Run evaluation script
+        run: python eval/evaluate.py

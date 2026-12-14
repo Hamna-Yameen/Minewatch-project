@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MineWatch — Cryptojacking Detection Prototype</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>MineWatch</h1>
+      <span class="badge" id="agent-status-badge">Agent: checking...</span>
+      <span class="badge badge-info" id="mode-badge">Mode: ...</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-screen="control">Control Center</button>
+      <button class="tab" data-screen="overview">Overview</button>
+      <button class="tab" data-screen="detail">Process Detail</button>
+      <button class="tab" data-screen="alerts">Alerts History</button>
+      <button class="tab" data-screen="safelist">Safe List</button>
+      <button class="btn btn-secondary" id="btn-quit">Exit MineWatch</button>
+    </nav>
+  </header>
+
+  <div class="settings-bar" id="effective-settings-bar">Loading effective settings...</div>
+
+  <main class="container">
+    <!-- Overview Screen -->
+    <section id="screen-control" class="screen active">
+      <div id="banner" class="banner state-ok" role="status">
+        <div><div id="banner-title" class="banner-title">Starting...</div><div id="banner-text">Connecting to the agent</div></div>
+        <div class="banner-cpu"><span id="sys-cpu">0</span>%<small>total CPU</small></div>
+      </div>
+      <div id="lab-msg" class="action-msg" role="alert"></div>
+      <div class="lab-grid" id="lab-grid"></div>
+      <div class="panel hidden" id="live-panel">
+        <h2>Running test: <span id="live-title"></span></h2>
+        <div class="meter"><div id="score-fill"></div></div>
+        <div id="live-score"></div>
+        <ul id="live-reasons" class="reason-list"></ul>
+        <button class="btn btn-danger" id="btn-stop">Stop / terminate this test</button>
+      </div>
+      <div class="panel"><h2>Total CPU (red = test running)</h2><div class="chart-wrap"><canvas id="sysChart"></canvas></div></div>
+      <div class="panel"><h2>What happened</h2><ul id="event-log" class="reason-list"></ul></div>
+    </section>
+
+    <section id="screen-overview" class="screen">
+      <div class="cards">
+        <div class="card"><div class="card-label">Total</div><div class="card-val" id="cnt-total">0</div></div>
+        <div class="card"><div class="card-label">Normal (0-29)</div><div class="card-val ok" id="cnt-normal">0</div></div>
+        <div class="card"><div class="card-label">Suspicious (30-59)</div><div class="card-val warn" id="cnt-suspicious">0</div></div>
+        <div class="card"><div class="card-label">Likely Miner (60+)</div><div class="card-val danger" id="cnt-likely">0</div></div>
+        <div class="card"><div class="card-label">Unscored</div><div class="card-val muted" id="cnt-unscored">0</div></div>
+        <div class="card"><div class="card-label">Safe Listed</div><div class="card-val safe" id="cnt-safe">0</div></div>
+      </div>
+
+      <div class="panel">
+        <h2>Live CPU Activity (Flagged or &gt;5% CPU)</h2>
+        <div class="chart-wrap">
+          <canvas id="cpuChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Top Processes</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>PID</th>
+              <th>Name</th>
+              <th>CPU %</th>
+              <th>Score</th>
+              <th>Tier</th>
+              <th>Path</th>
+            </tr>
+          </thead>
+          <tbody id="top-processes-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Process Detail Screen -->
+    <section id="screen-detail" class="screen">
+      <div class="panel" id="detail-empty">
+        <p>Select any process from the Overview table to inspect its behavioral reasons, connections, and actions.</p>
+      </div>
+      <div class="panel hidden" id="detail-content">
+        <div class="detail-header">
+          <div>
+            <h2 id="det-title">Process</h2>
+            <p class="mono" id="det-path"></p>
+          </div>
+          <div class="actions">
+            <button id="btn-mark-safe" class="btn btn-secondary">Mark Safe</button>
+            <button id="btn-terminate" class="btn btn-danger">Terminate</button>
+          </div>
+        </div>
+        <div id="det-meta" class="meta-grid"></div>
+        <div id="confirm-box" class="confirm-box hidden">
+          <p id="confirm-text"></p>
+          <button id="btn-confirm-term" class="btn btn-danger">Confirm Terminate</button>
+          <button id="btn-cancel-term" class="btn btn-secondary">Cancel</button>
+        </div>
+        <div id="action-msg" class="action-msg"></div>
+
+        <h3>Scoring Reasons</h3>
+        <ul id="det-reasons" class="reason-list"></ul>
+
+        <h3>Active Network Connections</h3>
+        <table>
+          <thead>
+            <tr><th>Remote IP</th><th>Port</th><th>Hostname</th><th>Status</th><th>Open Duration (s)</th></tr>
+          </thead>
+          <tbody id="det-conns"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Alerts History Screen -->
+    <section id="screen-alerts" class="screen">
+      <div class="panel">
+        <h2>Alerts History (Suspicious &amp; Likely Miner Detections)</h2>
+        <table>
+          <thead>
+            <tr><th>Time</th><th>PID</th><th>Name</th><th>Score</th><th>Tier</th><th>Reasons</th><th>Path</th></tr>
+          </thead>
+          <tbody id="alerts-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Safe List Screen -->
+    <section id="screen-safelist" class="screen">
+      <div class="panel">
+        <h2>Safe List (Matches Name + Full Path)</h2>
+        <form id="safelist-form" class="inline-form">
+          <input type="text" id="sl-name" placeholder="Process name (e.g. app.py)" required>
+          <input type="text" id="sl-path" placeholder="Full path" required>
+          <button type="submit" class="btn btn-primary">Add Entry</button>
+        </form>
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Full Path</th><th>Added</th><th>Action</th></tr>
+          </thead>
+          <tbody id="safelist-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

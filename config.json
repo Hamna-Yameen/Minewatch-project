@@ -1,0 +1,51 @@
+{
+  "backend_host": "127.0.0.1",
+  "backend_port": 5050,
+  "pool_host": "127.0.0.1",
+  "pool_port": 3333,
+  "sample_interval_seconds": 5,
+  "demo_mode": true,
+  "windows": {
+    "normal": {
+      "cpu_short_seconds": 120,
+      "cpu_long_seconds": 600,
+      "net_persist_seconds": 300
+    },
+    "demo": {
+      "cpu_short_seconds": 15,
+      "cpu_long_seconds": 30,
+      "net_persist_seconds": 20
+    }
+  },
+  "cpu_threshold_percent": 70,
+  "cpu_sample_ratio": 0.9,
+  "sample_save_cpu_threshold": 5,
+  "sample_retention_hours": 24,
+  "suspicious_ports": [
+    3333,
+    4444,
+    5555,
+    14444
+  ],
+  "suspicious_host_keywords": [
+    "pool",
+    "xmr",
+    "stratum",
+    "monero"
+  ],
+  "temp_dirs": [
+    "lab_temp"
+  ],
+  "trusted_dirs": [
+    "/usr/bin",
+    "/usr/sbin",
+    "/opt",
+    "Program Files",
+    "Program Files (x86)"
+  ],
+  "lab_startup_dir": "lab_startup",
+  "data_dir": "data",
+  "simulator_default_cpu": 80,
+  "simulator_max_minutes": 15,
+  "demo_sample_interval_seconds": 2
+}
