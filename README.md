@@ -1,3 +1,6 @@
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Hamna-Yameen/Minewatch-project)
+
+---
 # MineWatch: Behavior-Based Cryptojacking Detection
 
 ![CI](../../actions/workflows/ci.yml/badge.svg)
