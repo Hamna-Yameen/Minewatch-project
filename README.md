@@ -10,6 +10,14 @@ Information Security course project. **Author:** _YOUR NAME_, _DEGREE / UNIVERSI
 MineWatch watches the processes on one computer and scores each one by **behavior** (CPU pattern, mining-pool connection, folder, parent process, startup entry) instead of looking for a known virus file. Every score comes with reasons that add up to it. MineWatch **never kills anything by itself**: a person must confirm every termination.
 
 > **Lab use only.** There is no real mining code and no malware. The simulator burns CPU with a harmless loop and connects only to a fake pool on `127.0.0.1`. Nothing is sent to the internet. Internet is needed only once, on first launch, to install `psutil` and `Flask`.
+>
+> ## For Sir: Run in Browser (No Installation)
+
+1. Click the green **<> Code** button → **Codespaces** → **Create codespace on main**.
+2. In the terminal, run:
+   pip install -r requirements.txt
+   python run.py
+3. Open the Ports tab and click the globe icon next to the port link (e.g., http://127.0.0.1:5000).
 
 ## Run it (no typed commands)
 
